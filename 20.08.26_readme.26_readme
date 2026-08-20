@@ -4,7 +4,7 @@ sc/snRNA-seq analysis
 
 
 =====================================================================================================================================================
-16.07.26_QC_revision -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\no_atac\scripts\16.07.26_QC_revision.R"
+16.07.26_QC_revision
 =====================================================================================================================================================
 PURPOSE -- check whether we don`t have problems with input data for sn/scRNA-seq data
 
@@ -18,7 +18,7 @@ PURPOSE -- check whether we don`t have problems with input data for sn/scRNA-seq
 
 
 =====================================================================================================================================================
-16.07.26_pipeline -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\no_atac\scripts\16.07.26_pipeline.R"
+16.07.26_pipeline 
 =====================================================================================================================================================
 PURPOSE -- clustering + DE analysis (sn/scRNA-seq data)
 
@@ -48,7 +48,7 @@ PURPOSE -- clustering + DE analysis (sn/scRNA-seq data)
 sc/snATAC-seq analysis
 
 =====================================================================================================================================================
-19.08_only_atac_analysis_organized (or 17.08_only_atac_analysis that i actually were using, but it`s less organized)   -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\with_atac\scripts\19.08_only_atac_analysis_organized.R"
+19.08_only_atac_analysis_organized 
 =====================================================================================================================================================
 
 
@@ -81,7 +81,7 @@ Likelihood Ratio Test (LRT) for synergy (Full vs. Reduced model)Synergistic cand
 sn/scRNA+sn/scATAC joined analysis
 
 =====================================================================================================================================================
-17.08_atac+rna analysis --  "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\with_atac\scripts\17.08_atac+rna analysis.R"
+17.08_atac+rna analysis
 =====================================================================================================================================================
 
 PURPOSE — joint WNN integration, multi-factorial pseudobulk DEG modeling, RNA-filtered TF motif enrichment & GSEA pathway analysis (single-cell multi-omics)
@@ -91,8 +91,10 @@ Joint Weighted Nearest Neighbor UMAP embedding (wnn.umap) & WNN graph-based clus
 Modality embedding comparison: Side-by-side UMAP visualization of RNA-only, ATAC-only, and Joint WNN representations grouped by cluster ID and named cell types
 
 #2 (scRNA-seq pseudobulk differential gene expression & annotation)Preprocessing: 
-Removal of mitochondrial (^mt-) and zero-expression genesPseudobulk sample aggregation (AggregateExpression) and multi-factorial interaction modeling in DESeq2 (~ early_life + late_life + early_life:late_life)
-Contrast extraction:Contrast 1: Priming / Synergistic interaction (early_lifeCS.late_lifeR)
+Removal of mitochondrial (^mt-) and zero-expression genes
+Pseudobulk sample aggregation (AggregateExpression) and multi-factorial interaction modeling in DESeq2 (~ early_life + late_life + early_life:late_life)
+Contrast extraction:
+Contrast 1: Priming / Synergistic interaction (early_lifeCS.late_lifeR)
 Contrast 2: Late-life re-exposure in controls (late_life_R_vs_N)Contrast 
 3: Baseline early-life effect (early_life_CS_vs_CTRL)Contrast 
 4: Late-life re-exposure in exposed animals (CS_R vs CS_N linear combination)
@@ -101,9 +103,12 @@ Gene symbol/chromosome annotation via org.Mm.eg.db and automated export of full 
 #3 (Joint scRNA/scATAC downstream analysis: TF motifs & GSEA)
 ATAC coordinate sanitation: Standard chromosome filtering, mm10 sequence trimming (BSgenome), and JASPAR 2020 CORE vertebrate motif initialization (AddMotifs & RegionStats)
 Multi-contrast candidate DA peak processing across 4 exposure conditions (Priming Wald, Late Wald, Priming LRT, Early-Life Baseline Wald)
-RNA-filtered TF motif enrichment:Identification of enriched motifs for gained (log_2FC > 0) and dampened (log_2FC < 0) accessible chromatin peaks (FindMotifs)
-Biological expression gating (filter_motifs_by_rna): Retaining only TFs expressed in > 5% of single cells within at least one treatment groupMotif logo visualization (MotifPlot)
-GSEA functional profiling:Mean peak-level fold-change gene ranking
+RNA-filtered TF motif enrichment:
+Identification of enriched motifs for gained (log_2FC > 0) and dampened (log_2FC < 0) accessible chromatin peaks (FindMotifs)
+Biological expression gating (filter_motifs_by_rna): Retaining only TFs expressed in > 5% of single cells within at least one treatment group
+Motif logo visualization (MotifPlot)
+GSEA functional profiling:
+Mean peak-level fold-change gene ranking
 Gene Set Enrichment Analysis against MSigDB GO Biological Processes (C5:BP) via fgsea
 Normalized Enrichment Score (NES) pathway visualization bar plots per cell type
 
