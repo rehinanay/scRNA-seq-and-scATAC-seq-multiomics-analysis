@@ -1,0 +1,109 @@
+
+
+sc/snRNA-seq analysis
+
+
+=====================================================================================================================================================
+16.07.26_QC_revision -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\no_atac\scripts\16.07.26_QC_revision.R"
+=====================================================================================================================================================
+PURPOSE -- check whether we don`t have problems with input data for sn/scRNA-seq data
+
+#1
+-convertion to sce format > doublets check > Visualize the doublet scores in seurat object
+# 2
+- QC comparison across clusters : umi count, genes count, the percentage of mitochondrial genes, complexity,  share of low/high expressed genes in comparison -- validation of suspicious clusters (e.g. they have low gene number after prefiltering for de analisys)
+# 3 
+- ambient rna revision(mt + other) + reclastering > check whether there is a difference before/after
+
+
+
+=====================================================================================================================================================
+16.07.26_pipeline -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\no_atac\scripts\16.07.26_pipeline.R"
+=====================================================================================================================================================
+PURPOSE -- clustering + DE analysis (sn/scRNA-seq data)
+
+#1 
+-initial clustering
+-reclustering or subclustering(if some clusters looks underclustered)
+
+
+#2 (if you have suspicious cluster, that no matter what you`re doing has mixed markers, try to delete it and then to recluster everything)
+- removing of cluster and reclustering
+- removing mt and not expressed genes and reclustering
+
+#3 (DE + annotation)
+- preprocessing + DE analysis
+- Extract and annotate results
+- volcano ploting
+
+#4 (additional qc)
+-MAplot for gene expression distribution
+- violin plot of expression
+(qc of cells across clusters)
+- distribution of cells by groups
+-number of cells in cluster
+- markers identification(conservative across all groups)
+
+
+sc/snATAC-seq analysis
+
+=====================================================================================================================================================
+19.08_only_atac_analysis_organized (or 17.08_only_atac_analysis that i actually were using, but it`s less organized)   -- "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\with_atac\scripts\19.08_only_atac_analysis_organized.R"
+=====================================================================================================================================================
+
+
+PURPOSE — clustering, RNA label transfer, DA analysis & peak overlap (sc/snATAC-seq data)
+
+#1 (ATAC dimensionality & initial clustering)
+- LSI diagnostics (ElbowPlot & DepthCor)TF-IDF normalization, SVD feature extraction, graph-based clustering & initial UMAP embedding
+
+#2 (scRNA-to-scATAC label transfer & confidence filtering)
+-Gene activity matrix generation (if RNA assay missing)RPCA transfer anchoring (FindTransferAnchors & TransferData) from scRNA to scATACTransfer confidence score check (prediction.score.max) & low-confidence cell filtering (< 0.5)Reclustering & cell-type annotation on the high-confidence cleaned object (_filtered_p0.5_6)
+
+#3 (Differential Accessibility — DESeq2 Wald Test & QC)Pseudobulk count aggregation (AggregateExpression), factorial modeling (~ early_life + late_life + early_life:late_life)
+Contrast 
+- 1: Adult CS in Control (late_life_R_vs_N) + ChIPseeker peak annotationContrast 
+- 2: Baseline Early Life (early_life_CS_vs_CTRL) + ChIPseeker peak annotationContrast 
+- 3: Priming LRT/Wald (early_lifeCS.late_lifeR) + ChIPseeker peak annotation
+- Statistical QC: Genomic inflation factor ($\lambda$), p-value distributions & MA plots
+
+#4 (Differential Accessibility — DESeq2 LRT & Volcano Plots)
+Likelihood Ratio Test (LRT) for synergy (Full vs. Reduced model)Synergistic candidate peak filtering & ChIPseeker annotationVolcano plot generation with category counts (Synergistic Gained, Synergistic Dampened, NS)
+
+#5 (Genomic track export & peak overlap analysis)
+- BigWig (.bw) track export per cell type across 4 treatment groups (CTRL_N, CTRL_R, CS_N, CS_R) using standard mm10 chromosome lengths
+- Pairwise peak overlap matrix calculation (raw fragment counts & asymmetric min/max percentages)Heatmap visualization of peak sharing across cell types
+
+
+
+
+
+sn/scRNA+sn/scATAC joined analysis
+
+=====================================================================================================================================================
+17.08_atac+rna analysis --  "\\research-smb\RFHS\Biochemistry_and_Medical_Genetics\Labs\Jones\LabUsers\Rehina\data\with_atac\scripts\17.08_atac+rna analysis.R"
+=====================================================================================================================================================
+
+PURPOSE — joint WNN integration, multi-factorial pseudobulk DEG modeling, RNA-filtered TF motif enrichment & GSEA pathway analysis (single-cell multi-omics)
+
+#1 (Joint datasets visualization & WNN co-embedding)Multimodal graph construction (FindMultiModalNeighbors) integrating scRNA (PCA dims 1:11) and scATAC (LSI dims 2:13) with modality weighting (RNA.weight)
+Joint Weighted Nearest Neighbor UMAP embedding (wnn.umap) & WNN graph-based clustering (wsnn, algorithm 3)
+Modality embedding comparison: Side-by-side UMAP visualization of RNA-only, ATAC-only, and Joint WNN representations grouped by cluster ID and named cell types
+
+#2 (scRNA-seq pseudobulk differential gene expression & annotation)Preprocessing: 
+Removal of mitochondrial (^mt-) and zero-expression genesPseudobulk sample aggregation (AggregateExpression) and multi-factorial interaction modeling in DESeq2 (~ early_life + late_life + early_life:late_life)
+Contrast extraction:Contrast 1: Priming / Synergistic interaction (early_lifeCS.late_lifeR)
+Contrast 2: Late-life re-exposure in controls (late_life_R_vs_N)Contrast 
+3: Baseline early-life effect (early_life_CS_vs_CTRL)Contrast 
+4: Late-life re-exposure in exposed animals (CS_R vs CS_N linear combination)
+Gene symbol/chromosome annotation via org.Mm.eg.db and automated export of full ranked tables (for GSEA) and FDR-significant DEG tables (padj < 0.05)
+
+#3 (Joint scRNA/scATAC downstream analysis: TF motifs & GSEA)
+ATAC coordinate sanitation: Standard chromosome filtering, mm10 sequence trimming (BSgenome), and JASPAR 2020 CORE vertebrate motif initialization (AddMotifs & RegionStats)
+Multi-contrast candidate DA peak processing across 4 exposure conditions (Priming Wald, Late Wald, Priming LRT, Early-Life Baseline Wald)
+RNA-filtered TF motif enrichment:Identification of enriched motifs for gained (log_2FC > 0) and dampened (log_2FC < 0) accessible chromatin peaks (FindMotifs)
+Biological expression gating (filter_motifs_by_rna): Retaining only TFs expressed in > 5% of single cells within at least one treatment groupMotif logo visualization (MotifPlot)
+GSEA functional profiling:Mean peak-level fold-change gene ranking
+Gene Set Enrichment Analysis against MSigDB GO Biological Processes (C5:BP) via fgsea
+Normalized Enrichment Score (NES) pathway visualization bar plots per cell type
+
